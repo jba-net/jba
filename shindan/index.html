@@ -129,7 +129,6 @@ footer small{display:block;color:#9aa0ab;margin-top:16px;grid-column:1/-1}
   <div class="card" id="apply">
     <h2>無料診断のお申込み<small>入力は1分ほどで終わります</small></h2>
     <form id="f" novalidate>
-      <div class="hp" aria-hidden="true"><label for="website2">空欄のままにしてください</label><input id="website2" name="website2" tabindex="-1" autocomplete="off"></div>
       <div class="fld"><label for="url">診断するサイトのURL<span class="req">必須</span></label>
         <input id="url" name="url" type="url" inputmode="url" placeholder="https://www.example.co.jp/" autocomplete="url">
         <div class="hint">複数ある場合は、ご相談内容の欄にご記入ください</div><div class="err">URLを正しく入力してください（https:// から）</div></div>
@@ -243,8 +242,13 @@ f.addEventListener("submit", async ev => {
   ok = mark("name", !!v.name) && ok;
   ok = mark("email", /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) && ok;
   ok = mark("agree", $("agree").checked) && ok;
-  if (!ok) { const b = f.querySelector(".bad input, .bad textarea"); if (b) b.focus(); return; }
-  if ($("website2").value) return; // スパム対策
+  if (!ok) {
+    sendErr.textContent = "入力内容に不足があります。赤字の項目をご確認ください。";
+    sendErr.style.display = "block";
+    const b = f.querySelector(".bad input, .bad textarea");
+    if (b) { b.scrollIntoView({ block: "center" }); b.focus({ preventScroll: true }); }
+    return;
+  }
 
   go.disabled = true; go.textContent = "送信しています…";
   const id = "JBA-" + new Date().toLocaleDateString("ja-JP",{year:"numeric",month:"2-digit",day:"2-digit"}).replace(/\//g,"") + "-" + Math.random().toString(36).slice(2,6).toUpperCase();
