@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Webサイト無料セキュリティ診断｜株式会社日本ビジネスアシスト</title>
+<meta name="description" content="URLを入力するだけ。サイトを止めずに外部から安全性を確認し、診断シートをお届けします。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: 落ち着いた業務トーン。警告は1か所だけ、あとは安心させる
+IDEA: チラシの「無料診断申込書」をそのままWebにした1枚の受付票
+PICTURE: 鍵とサーバーの図＋申込フォーム自体
+COLOUR and TYPE: チラシと同じ赤・黄・紺、Noto Sans JP
+LAYOUT: 帯→フォーム→流れ→確認項目→判定→FAQ→会社情報
+*/
+:root{--red:#c8161d;--yel:#f6c23c;--yel2:#fff6dc;--navy:#1f3a68;--ink:#1b1d22;--sub:#5a6070;--line:#d9dee8;--bg:#ffffff;--soft:#f3f5f9}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
+a{color:var(--navy)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(4vw,16px)}
+.alert{background:var(--red);color:#fff;font-weight:700;text-align:center;padding:10px 16px;font-size:14px}
+header.top{border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px}
+.logo{font-weight:900;font-size:15px;letter-spacing:.02em}
+.logo small{display:block;font-weight:500;font-size:12px;color:var(--sub)}
+.tel{font-weight:900;font-size:20px;color:var(--ink);text-decoration:none;white-space:nowrap}
+.tel span{display:block;font-size:11px;font-weight:500;color:var(--sub);text-align:right}
+.hero{background:linear-gradient(180deg,#fff 0,#fff 60%,var(--soft) 60%)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:40px;padding-block:44px 56px;align-items:start}
+h1{font-size:clamp(30px,4.6vw,48px);line-height:1.2;margin:0 0 16px;font-weight:900;text-wrap:balance}
+h1 em{font-style:normal;color:var(--red)}
+.lead{font-size:17px;color:#333;margin:0 0 22px}
+.pts{display:grid;gap:10px;margin:0 0 26px;padding:0;list-style:none}
+.pts li{display:flex;gap:10px;align-items:flex-start;font-weight:700}
+.pts li::before{content:"";flex:none;width:22px;height:22px;margin-top:3px;border-radius:50%;background:var(--yel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12l4 4 8-8' fill='none' stroke='%231b1d22' stroke-width='3'/%3E%3C/svg%3E") center/14px no-repeat}
+.art{max-width:360px}
+.card{background:#fff;border:2px solid var(--navy);border-radius:14px;box-shadow:0 10px 30px rgba(31,58,104,.12);overflow:hidden}
+.card h2{margin:0;background:var(--navy);color:#fff;font-size:18px;padding:14px 20px;font-weight:900}
+.card h2 small{display:block;font-size:12px;font-weight:500;opacity:.85}
+form{padding:20px;display:grid;gap:14px}
+label{display:block;font-weight:700;font-size:14px;margin-bottom:5px}
+.req,.opt{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+.req{background:var(--red);color:#fff}.opt{background:#e6e9ef;color:#555}
+input,textarea,select{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1.5px solid #c3cad6;border-radius:8px;background:#fff;color:var(--ink);min-height:46px}
+textarea{min-height:84px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:3px solid #9ec0f5;border-color:var(--navy)}
+.hint{font-size:12px;color:var(--sub);margin-top:4px}
+.err{font-size:13px;color:var(--red);font-weight:700;margin-top:4px;display:none}
+.bad .err{display:block}.bad input{border-color:var(--red)}
+.agree{display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:500}
+.agree input{width:22px;height:22px;min-height:0;flex:none;margin-top:2px}
+.hp{position:absolute;left:-9999px}
+button{font:inherit;font-weight:900;font-size:18px;background:var(--red);color:#fff;border:0;border-radius:10px;min-height:56px;cursor:pointer;box-shadow:0 4px 0 #8f0f14}
+button:hover{filter:brightness(1.06)}button:focus-visible{outline:3px solid #9ec0f5;outline-offset:2px}
+button[disabled]{opacity:.6;cursor:wait}
+.note{font-size:12px;color:var(--sub);text-align:center;margin:0}
+.done{padding:28px 22px;text-align:center;display:none}
+.done h3{font-size:22px;margin:8px 0}
+.done p{margin:6px 0;color:#333}
+.done .ref{font-size:13px;color:var(--sub);margin-top:14px}
+.band{padding:56px 0}
+.band.soft{background:var(--soft)}
+h2.sec{font-size:clamp(24px,3vw,32px);font-weight:900;margin:0 0 8px;text-wrap:balance}
+.sub{color:var(--sub);margin:0 0 28px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;counter-reset:s}
+.step{background:var(--yel2);border:2px solid var(--yel);border-radius:12px;padding:22px 20px 20px;position:relative}
+.step b{display:block;font-size:18px;margin:6px 0 4px}
+.step p{margin:0;font-size:15px;color:#333}
+.num{width:36px;height:36px;border-radius:50%;background:#e8641b;color:#fff;font-weight:900;display:grid;place-items:center;font-size:18px}
+.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0;margin:0;list-style:none}
+.checks li{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.checks b{display:block}
+.checks span{font-size:14px;color:var(--sub)}
+.levels{display:grid;gap:10px}
+.lv{display:grid;grid-template-columns:200px minmax(0,1fr);border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.lv .n{color:#fff;font-weight:900;font-size:18px;padding:14px 16px;display:flex;align-items:center}
+.lv .d{padding:12px 16px;background:#fff;font-size:15px}
+.lv .d b{display:block}
+.l1 .n{background:#c8161d}.l2 .n{background:#ec7a12}.l3 .n{background:#f2b60f;color:#1b1d22}.l4 .n{background:#17964a}
+details{background:#fff;border:1px solid var(--line);border-radius:10px;padding:0 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:700;padding:16px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"＋";color:var(--navy);font-weight:900}
+details[open] summary::after{content:"－"}
+details p{margin:0 0 16px;color:#333}
+.cta{text-align:center;margin-top:30px}
+.cta a{display:inline-block;background:var(--red);color:#fff;text-decoration:none;font-weight:900;padding:14px 32px;border-radius:10px;box-shadow:0 4px 0 #8f0f14}
+footer{background:#1b1d22;color:#d8dbe2;padding:36px 0;font-size:14px}
+footer .wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+footer b{color:#fff;font-size:16px;display:block}
+footer .big{font-size:24px;font-weight:900;color:#fff;white-space:nowrap}
+footer small{display:block;color:#9aa0ab;margin-top:16px;grid-column:1/-1}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr;gap:28px;padding-block:28px 40px}.art{display:none}.hero{background:#fff}}
+@media(max-width:640px){.steps,.checks{grid-template-columns:1fr}.lv{grid-template-columns:1fr}.tel{font-size:16px}footer .wrap{grid-template-columns:1fr}.logo small{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="alert">PHP・WordPress等の脆弱性に注意。古いままのサイトは改ざんや情報漏えいの入口になります</div>
+<header class="top"><div class="wrap">
+  <div class="logo">Webサイト無料セキュリティ診断<small>株式会社日本ビジネスアシスト</small></div>
+  <a class="tel" href="tel:0332993266"><span>お電話でのお申込み</span>03-3299-3266</a>
+</div></header>
+
+<section class="hero"><div class="wrap">
+  <div>
+    <h1>御社のホームページ、<br><em>『鍵が開いたまま』</em>に<br>なっていませんか？</h1>
+    <p class="lead">URLを入力するだけで、サイトを止めずに外部から安全性を確認し、診断シートをお届けします。</p>
+    <ul class="pts">
+      <li>URLを伝えるだけ。ID・パスワードは不要です</li>
+      <li>外部からの確認のみ。サイトが止まる心配はありません</li>
+      <li>無理な営業はいたしません</li>
+    </ul>
+    <svg class="art" viewBox="0 0 360 200" role="img" aria-label="開いた鍵とサーバーの図">
+      <ellipse cx="180" cy="186" rx="150" ry="10" fill="#e3e8f1"/>
+      <rect x="200" y="20" width="120" height="164" rx="10" fill="#5b7fb8"/>
+      <rect x="200" y="20" width="120" height="164" rx="10" fill="none" stroke="#3f5f94" stroke-width="3"/>
+      <g fill="#dfe8f6"><rect x="214" y="38" width="92" height="26" rx="4"/><rect x="214" y="74" width="92" height="26" rx="4"/><rect x="214" y="110" width="92" height="26" rx="4"/><rect x="214" y="146" width="92" height="26" rx="4"/></g>
+      <g fill="#17964a"><circle cx="292" cy="51" r="4"/><circle cx="292" cy="87" r="4"/><circle cx="292" cy="159" r="4"/></g><circle cx="292" cy="123" r="4" fill="#c8161d"/>
+      <path d="M260 120l26 46h-52z" fill="#f6c23c" stroke="#1b1d22" stroke-width="3" stroke-linejoin="round"/><rect x="258" y="135" width="4" height="16" fill="#1b1d22"/><rect x="258" y="155" width="4" height="4" fill="#1b1d22"/>
+      <path d="M70 92V62a34 34 0 0 1 68 0v6" fill="none" stroke="#9aa6b8" stroke-width="12" stroke-linecap="round"/>
+      <rect x="44" y="92" width="100" height="84" rx="12" fill="#f6c23c" stroke="#c99512" stroke-width="3"/>
+      <circle cx="94" cy="126" r="10" fill="#1b1d22"/><rect x="90" y="128" width="8" height="24" rx="3" fill="#1b1d22"/>
+    </svg>
+  </div>
+
+  <div class="card" id="apply">
+    <h2>無料診断のお申込み<small>入力は1分ほどで終わります</small></h2>
+    <form id="f" novalidate>
+      <div class="hp" aria-hidden="true"><label for="website2">空欄のままにしてください</label><input id="website2" name="website2" tabindex="-1" autocomplete="off"></div>
+      <div class="fld"><label for="url">診断するサイトのURL<span class="req">必須</span></label>
+        <input id="url" name="url" type="url" inputmode="url" placeholder="https://www.example.co.jp/" autocomplete="url">
+        <div class="hint">複数ある場合は、ご相談内容の欄にご記入ください</div><div class="err">URLを正しく入力してください（https:// から）</div></div>
+      <div class="fld"><label for="company">会社名<span class="req">必須</span></label>
+        <input id="company" name="company" autocomplete="organization"><div class="err">会社名を入力してください</div></div>
+      <div class="fld"><label for="name">ご担当者名<span class="req">必須</span></label>
+        <input id="name" name="name" autocomplete="name"><div class="err">ご担当者名を入力してください</div></div>
+      <div class="fld"><label for="email">メールアドレス<span class="req">必須</span></label>
+        <input id="email" name="email" type="email" inputmode="email" autocomplete="email"><div class="hint">診断シートはこちらにお送りします</div><div class="err">メールアドレスを正しく入力してください</div></div>
+      <div class="fld"><label for="phone">電話番号<span class="opt">任意</span></label>
+        <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel"></div>
+      <div class="fld"><label for="memo">ご相談内容<span class="opt">任意</span></label>
+        <textarea id="memo" name="memo" placeholder="例：WordPressで作ったサイトで、数年更新していません"></textarea></div>
+      <div class="fld"><label class="agree"><input id="agree" type="checkbox"> 入力した情報を、診断の実施と結果のご連絡に使うことに同意します</label><div class="err">同意のチェックをお願いします</div></div>
+      <button id="go" type="submit">無料で診断を申し込む</button>
+      <p class="note">受付後、担当者からメールでご連絡します</p>
+      <div class="err" id="sendErr" style="text-align:center"></div>
+    </form>
+    <div class="done" id="done" role="status" aria-live="polite">
+      <svg width="56" height="56" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#17964a"/><path d="M6.5 12.5l3.5 3.5 7.5-7.5" fill="none" stroke="#fff" stroke-width="2.6"/></svg>
+      <h3>お申込みを受け付けました</h3>
+      <p>診断結果は、ご入力のメールアドレスへお送りします。</p>
+      <p>お急ぎの場合はお電話ください：<b>03-3299-3266</b></p>
+      <p class="ref" id="ref"></p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2 class="sec">診断の流れ</h2>
+  <p class="sub">サイトの中には入らず、外から見える情報だけで確認します。</p>
+  <div class="steps">
+    <div class="step"><div class="num">1</div><b>URLを入力</b><p>このページのフォームから、URLと連絡先をお送りください。</p></div>
+    <div class="step"><div class="num">2</div><b>外部から確認</b><p>公開されている情報だけを確認します。サイトを止めることはありません。</p></div>
+    <div class="step"><div class="num">3</div><b>診断シートをお届け</b><p>危険度と、必要な対策をまとめた診断シートをメールでお送りします。</p></div>
+  </div>
+</div></section>
+
+<section class="band soft"><div class="wrap">
+  <h2 class="sec">主な確認項目</h2>
+  <p class="sub">外部から分かる範囲で、次のような点を確認します。</p>
+  <ul class="checks">
+    <li><b>PHPのバージョン</b><span>サポートが終わったバージョンが使われていないか</span></li>
+    <li><b>WordPress等のCMSのバージョン</b><span>古い版のまま動いていないか</span></li>
+    <li><b>SSL（https）の対応</b><span>通信が暗号化されているか、証明書の期限は切れていないか</span></li>
+    <li><b>バージョン情報の露出</b><span>攻撃の手がかりになる情報が外から見えていないか</span></li>
+  </ul>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2 class="sec">判定は4段階でお伝えします</h2>
+  <p class="sub">診断シートでは、危険度と推奨される対策をあわせてご案内します。</p>
+  <div class="levels">
+    <div class="lv l1"><div class="n">要緊急対応</div><div class="d"><b>危険度：最大</b>サポート終了のPHPや古いWordPressが動いている状態です。</div></div>
+    <div class="lv l2"><div class="n">要計画対応</div><div class="d"><b>危険度：高</b>サポート終了が近い環境です。早めの更新をおすすめします。</div></div>
+    <div class="lv l3"><div class="n">予防・維持</div><div class="d"><b>危険度：中</b>1〜2年以内に期限を迎える環境です。定期的な更新で備えます。</div></div>
+    <div class="lv l4"><div class="n">安全・良好</div><div class="d"><b>危険度：極小</b>最新の環境が保たれています。定期的な診断の継続をおすすめします。</div></div>
+  </div>
+</div></section>
+
+<section class="band soft"><div class="wrap">
+  <h2 class="sec">よくあるご質問</h2>
+  <p class="sub">&nbsp;</p>
+  <details><summary>本当に無料ですか？</summary><p>はい、診断と診断シートのお届けは無料です。対策をご依頼いただく場合のみ、事前にお見積りをお出しします。</p></details>
+  <details><summary>診断中にサイトが止まることはありますか？</summary><p>ありません。外部から公開情報を確認するだけで、サーバーへのログインや負荷のかかる操作は行いません。</p></details>
+  <details><summary>IDやパスワードを伝える必要はありますか？</summary><p>不要です。URLだけで診断できます。</p></details>
+  <details><summary>しつこい営業の連絡はありませんか？</summary><p>ありません。診断結果をお送りした後、ご相談いただいた場合にのみご提案します。</p></details>
+  <details><summary>WixやShopifyで作ったサイトも対象ですか？</summary><p>WixやShopifyなどのサービスは、事業者側で自動的に管理されているため、今回の診断の対象外です。ご不安な点があればご相談ください。</p></details>
+  <div class="cta"><a href="#apply">無料診断を申し込む</a></div>
+</div></section>
+
+<footer><div class="wrap">
+  <div><b>運営会社</b>株式会社日本ビジネスアシスト</div>
+  <div><b>お電話でのお問い合わせ</b><span class="big">03-3299-3266</span></div>
+  <small>ご入力いただいた個人情報は、診断の実施と結果のご連絡のためにのみ利用します。</small>
+</div></footer>
+
+<script>
+{
+// ▼ GASのウェブアプリURLをここに貼り付けてください（README参照）
+const ENDPOINT = "";
+
+const f = document.getElementById("f");
+const go = document.getElementById("go");
+const sendErr = document.getElementById("sendErr");
+const $ = id => document.getElementById(id);
+
+// 入力途中の内容をこの端末に一時保存
+const keys = ["url","company","name","email","phone","memo"];
+try { const d = JSON.parse(localStorage.getItem("jba-shindan-draft") || "{}"); keys.forEach(k => { if (d[k]) $(k).value = d[k]; }); } catch (e) {}
+f.addEventListener("input", () => {
+  try { const d = {}; keys.forEach(k => d[k] = $(k).value); localStorage.setItem("jba-shindan-draft", JSON.stringify(d)); } catch (e) {}
+});
+
+// URLは https:// を省略されても補う
+$("url").addEventListener("blur", () => {
+  const v = $("url").value.trim();
+  if (v && !/^https?:\/\//i.test(v)) $("url").value = "https://" + v;
+});
+
+function mark(id, ok) { $(id).closest(".fld").classList.toggle("bad", !ok); return ok; }
+function validUrl(v) { try { const u = new URL(v); return /^https?:$/.test(u.protocol) && u.hostname.includes("."); } catch (e) { return false; } }
+
+f.addEventListener("submit", async ev => {
+  ev.preventDefault();
+  sendErr.style.display = "none";
+  const v = Object.fromEntries(keys.map(k => [k, $(k).value.trim()]));
+  let ok = true;
+  ok = mark("url", validUrl(v.url)) && ok;
+  ok = mark("company", !!v.company) && ok;
+  ok = mark("name", !!v.name) && ok;
+  ok = mark("email", /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) && ok;
+  ok = mark("agree", $("agree").checked) && ok;
+  if (!ok) { const b = f.querySelector(".bad input, .bad textarea"); if (b) b.focus(); return; }
+  if ($("website2").value) return; // スパム対策
+
+  go.disabled = true; go.textContent = "送信しています…";
+  const id = "JBA-" + new Date().toLocaleDateString("ja-JP",{year:"numeric",month:"2-digit",day:"2-digit"}).replace(/\//g,"") + "-" + Math.random().toString(36).slice(2,6).toUpperCase();
+  const body = JSON.stringify({ ...v, id, page: location.href, ua: navigator.userAgent });
+  try {
+    if (!ENDPOINT) throw new Error("no-endpoint");
+    await fetch(ENDPOINT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body });
+    try { localStorage.removeItem("jba-shindan-draft"); } catch (e) {}
+    f.style.display = "none";
+    $("ref").textContent = "受付番号：" + id;
+    $("done").style.display = "block";
+  } catch (e) {
+    sendErr.textContent = e.message === "no-endpoint"
+      ? "現在このフォームは準備中です。お手数ですがお電話（03-3299-3266）でお申込みください。"
+      : "送信できませんでした。通信状況をご確認のうえ、もう一度お試しいただくか、お電話（03-3299-3266）でお申込みください。";
+    sendErr.style.display = "block";
+    go.disabled = false; go.textContent = "無料で診断を申し込む";
+  }
+});
+}
+</script>
+</body>
+</html>
