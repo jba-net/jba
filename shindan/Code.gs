@@ -6,6 +6,8 @@
 // 新着の申込をメールで知らせたい場合はアドレスを入れる（空なら通知しない）
 const NOTIFY_EMAIL = "";
 const SHEET_NAME = "申込一覧";
+// 書き込み先のスプレッドシート（URLの /d/ と /edit の間の文字列）
+const SPREADSHEET_ID = "192z1POh0GK-KGVWnH-KJ4YEY_kf5FJf7Kpr1dxfjmTQ";
 const HEADERS = ["受付日時", "受付番号", "対応状況", "診断URL", "会社名", "ご担当者名", "メール", "電話", "ご相談内容", "判定", "診断シート送付日", "メモ", "送信元ページ", "ブラウザ"];
 
 function doPost(e) {
@@ -34,7 +36,7 @@ function doPost(e) {
         "受付番号：" + d.id + "\n会社名：" + company + "\nご担当者：" + name +
         "\nURL：" + url + "\nメール：" + email + "\n電話：" + clean(d.phone, 40) +
         "\n\nご相談内容：\n" + clean(d.memo, 2000) +
-        "\n\n一覧：" + SpreadsheetApp.getActiveSpreadsheet().getUrl());
+        "\n\n一覧：" + SpreadsheetApp.openById(SPREADSHEET_ID).getUrl());
     }
     return out({ ok: true });
   } catch (err) {
@@ -45,11 +47,21 @@ function doPost(e) {
 }
 
 function doGet() {
-  return out({ ok: true, service: "jba-shindan" });
+  // ブラウザでURLを開くと動作確認できる（シート名が出れば書き込み先に届いている）
+  try {
+    return out({ ok: true, service: "jba-shindan", sheet: sheet().getName(), rows: sheet().getLastRow() - 1 });
+  } catch (err) {
+    return out({ ok: false, error: String(err) });
+  }
+}
+
+// エディタで実行するとテスト行を1件追加する（承認と書き込み先の確認用）
+function testWrite() {
+  sheet().appendRow([new Date(), "TEST", "未対応", "https://example.com/", "テスト", "テスト", "test@example.com", "", "動作確認", "", "", "削除してOK", "", ""]);
 }
 
 function sheet() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
   let sh = ss.getSheetByName(SHEET_NAME);
   if (!sh) {
     sh = ss.insertSheet(SHEET_NAME);
