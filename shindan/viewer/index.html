@@ -251,7 +251,10 @@ function grouped(all) {
 
 function items() {
   const all = records();
-  let list = S.tab === "now" ? latestRun(all) : VIEWER ? grouped(all) : all;   // ビューアは最新だけ（重複なし）
+  // 会社名・URLごとに最新だけを一覧に出す（ビューア・PCツールとも）。「今回の診断」は最新が今回の実行のもの
+  const groups = grouped(all);
+  let list = groups;
+  if (S.tab === "now") { const run = new Set(latestRun(all)); list = groups.filter(g => run.has(g.history[0])); }
   const p = $("period").value, now = new Date();
   if (p !== "all") list = list.filter(i => {
     if (!i.diagnosed) return false;
@@ -264,18 +267,19 @@ function items() {
   });
   const q = $("q").value.trim().toLowerCase();
   if (q) list = list.filter(i => [i.company, i.url, i.id].join(" ").toLowerCase().includes(q));
-  return { list, all };
+  return { list, all, groups };
 }
 
 function render() {
-  const { list: base, all } = items();
+  const { list: base, all, groups } = items();
   const n = c => base.filter(i => cls(i.level) === c).length;
   $("stats").innerHTML = LV.map(([name, c]) =>
     `<button type="button" class="stat ${c}" data-c="${c}" aria-pressed="${S.level === c}"><span>${name}</span><b>${n(c)}</b></button>`).join("");
   const list = S.level ? base.filter(i => cls(i.level) === S.level) : base;
 
-  $("tabNow").textContent = (VIEWER ? "直近の実行（" : "今回の診断（") + latestRun(all).length + "）";
-  $("tabPast").textContent = "過去の診断（すべて " + all.length + "）";
+  const runSet = new Set(latestRun(all));
+  $("tabNow").textContent = (VIEWER ? "直近の実行（" : "今回の診断（") + groups.filter(g => runSet.has(g.history[0])).length + "）";
+  $("tabPast").textContent = "過去の診断（すべて " + groups.length + "）";
 
   const key = i => (i.id || "row" + i.row) + "|" + (i.diagnosed || "");
   if (!S.sel || !list.some(i => key(i) === S.sel)) S.sel = list[0] ? key(list[0]) : null;
