@@ -32,7 +32,7 @@ const WP_RULES = [
 ];                                         // 7.1以降は安全（7.2のリリース後は [7, 2] に直す）
 
 const LEVELS = { 1: "要緊急対応（松）", 2: "要計画対応（竹）", 3: "予防・維持（梅）", 4: "安全・良好" };
-const OTHER = { SAAS: "対象外（SaaS）", UNKNOWN: "判定不能", NOACCESS: "アクセス不可" };
+const OTHER = { SAAS: "対象外（SaaS）", UNKNOWN: "判定不能", CHECK: "要確認", NOACCESS: "アクセス不可" };
 
 const HEADERS = ["受付日時", "受付番号", "対応状況", "診断URL", "会社名", "ご担当者名", "メール", "電話", "ご相談内容",
   "判定", "判定理由", "検出情報", "自動診断日時", "診断シート送付日", "メモ", "送信元ページ", "ブラウザ"];
@@ -241,12 +241,17 @@ function diagnoseUrl(input) {
   const versionKnown = !!(phpVer || wpVer);
   const worst = factors.length ? Math.min.apply(null, factors.map(f => f.level)) : 4;
   let judge;
+  // WordPress・PHPの両方を使っていて、どちらもバージョン非表示なら「要確認」
+  // （SSLエラーなど、より重い要因があればそちらを優先）
+  const bothHidden = isWp && !wpVer && !phpVer;
   if (worst <= 2) judge = LEVELS[worst];
+  else if (bothHidden) judge = OTHER.CHECK;
   else if (!versionKnown) judge = OTHER.UNKNOWN;
   else judge = LEVELS[worst];
 
   const lines = factors.sort((a, b) => a.level - b.level).map(f => "・" + f.text + " → " + LEVELS[f.level].replace(/（.+）/, ""));
   if (judge === OTHER.UNKNOWN) lines.push("・PHP・CMSのバージョンが外部から確認できないため、判定には追加調査が必要です");
+  if (judge === OTHER.CHECK) lines.push("・WordPress・PHPを使用していますが、どちらもバージョンが外部から確認できません。お客様への確認（管理画面・サーバー設定）が必要です");
   notes.forEach(n => lines.push("（参考）" + n));
   return result(judge, lines, detail);
 }
