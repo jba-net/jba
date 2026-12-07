@@ -71,6 +71,10 @@ aside h3{margin:0;font-size:17px;font-weight:900}
 .mNG{color:#c8161d}.m注意{color:#8a3d00}.mOK{color:#12603a}
 .memo{margin:0;background:#f7f8fb;border-radius:8px;padding:10px 12px;white-space:pre-wrap}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:flex;gap:10px;align-items:center;padding:6px 8px;border-radius:6px;cursor:pointer;font-size:13px}
+.hist li:hover{background:#f3f5f9}
+.hist li[aria-selected="true"]{background:#e8eef8;font-weight:700}
 .acts .navy{flex:1}
 @media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}header,.wrap{padding-inline:14px}aside{position:static}}
 </style>
@@ -232,9 +236,22 @@ function latestRun(all) {
   return top.run ? all.filter(i => i.run === top.run) : all.filter(i => i.diagnosed.slice(0, 10) === top.diagnosed.slice(0, 10));
 }
 
+// 会社名とURLが同じ診断は1つにまとめる（一覧には最新だけ、過去分は詳細の「診断履歴」へ）
+const normCo = s => String(s || "").replace(/[\s　]/g, "").replace(/株式会社|\(株\)|（株）|有限会社/g, "").toLowerCase();
+const normUrl = s => String(s || "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/[?#].*$/, "").replace(/\/(index\.(html?|php))?$/, "");
+function grouped(all) {
+  const map = new Map(), out = [];
+  all.forEach(i => {   // all は診断日時の新しい順なので、最初に出たものが最新
+    const g = normCo(i.company) + "|" + normUrl(i.url);
+    if (!map.has(g)) { const top = { ...i, history: [] }; map.set(g, top); out.push(top); }
+    map.get(g).history.push(i);
+  });
+  return out;
+}
+
 function items() {
   const all = records();
-  let list = S.tab === "now" ? latestRun(all) : all;   // ビューアは S.tab = "all"（すべて）
+  let list = S.tab === "now" ? latestRun(all) : VIEWER ? grouped(all) : all;   // ビューアは最新だけ（重複なし）
   const p = $("period").value, now = new Date();
   if (p !== "all") list = list.filter(i => {
     if (!i.diagnosed) return false;
@@ -274,9 +291,11 @@ function render() {
     VIEWER ? (S.sheet || S.loadFailed ? "表示できる診断結果はありません" : "読み込んでいます…") :
     S.tab === "now" ? (S.state.message || "まだ診断していません。「未対応をもう一度確認」を押すと始まります") : "該当する診断結果はありません";
 
-  const cur = list.find(i => key(i) === S.sel);
-  $("detail").style.display = cur ? "" : "none";
-  if (cur) {
+  const top = list.find(i => key(i) === S.sel);
+  $("detail").style.display = top ? "" : "none";
+  if (top) {
+    const hist = top.history || [top];
+    const cur = hist.find(h => key(h) === S.hsel) || top;
     $("detail").innerHTML = `
       <div class="hd"><div><div class="lbl">${esc(cur.id || "行 " + cur.row)}</div><h3>${esc(cur.company || "（会社名なし）")}</h3>
         <a href="${esc(/^https?:/i.test(cur.url) ? cur.url : "https://" + cur.url)}" target="_blank" rel="noopener" style="font-size:12px;word-break:break-all">${esc(cur.url)}</a></div>${badge(cur.level)}</div>
@@ -291,7 +310,13 @@ function render() {
         <button class="btn navy" type="button" id="report" ${cur.checks && cur.checks.length ? "" : "disabled"}>診断シートを表示</button>
         ${VIEWER ? "" : `<button class="btn" type="button" id="redo" ${S.state.running ? "disabled" : ""}>再診断</button>`}
         <button class="btn" type="button" id="openSheet" ${S.state.sheetUrl ? "" : "disabled"}>シートを開く</button>
-      </div>`;
+      </div>
+      ${hist.length > 1 ? `<div class="lbl">診断履歴（${hist.length}回）</div><ul class="hist">${hist.map((h, n) =>
+        `<li data-h="${esc(key(h))}" aria-selected="${h === cur}" tabindex="0"><span class="muted">${esc(h.diagnosed || "日時不明")}</span>${badge(h.level)}${n === 0 ? '<span class="muted" style="font-size:11px">最新</span>' : ""}</li>`).join("")}</ul>` : ""}`;
+    $("detail").querySelectorAll(".hist li").forEach(li => {
+      const pick = () => { S.hsel = li.dataset.h; render(); };
+      li.onclick = pick; li.onkeydown = e => { if (e.key === "Enter") pick(); };
+    });
     $("report").onclick = () => report(cur);
     if (!VIEWER) $("redo").onclick = async () => { await api("/api/rediagnose", { id: cur.id, row: cur.row, url: cur.url }); S.tab = "now"; tabs(); poll(); };
     $("openSheet").onclick = () => window.open(S.state.sheetUrl, "_blank", "noopener");
@@ -429,8 +454,8 @@ $("tabPast").onclick = () => { S.tab = "past"; S.level = null; tabs(); };
 $("period").onchange = render;
 $("q").oninput = render;
 $("stats").onclick = e => { const b = e.target.closest(".stat"); if (!b) return; S.level = S.level === b.dataset.c ? null : b.dataset.c; render(); };
-$("rows").onclick = e => { const tr = e.target.closest("tr"); if (tr) { S.sel = tr.dataset.k; render(); } };
-$("rows").onkeydown = e => { if (e.key === "Enter") { const tr = e.target.closest("tr"); if (tr) { S.sel = tr.dataset.k; render(); } } };
+$("rows").onclick = e => { const tr = e.target.closest("tr"); if (tr) { S.sel = tr.dataset.k; S.hsel = null; render(); } };
+$("rows").onkeydown = e => { if (e.key === "Enter") { const tr = e.target.closest("tr"); if (tr) { S.sel = tr.dataset.k; S.hsel = null; render(); } } };
 $("runBtn").onclick = async () => {
   if (VIEWER) { $("runBtn").disabled = true; await loadSheet(); $("runBtn").disabled = false; return; }
   await api("/api/run", {}); S.tab = "now"; tabs(); poll();
