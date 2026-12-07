@@ -150,7 +150,7 @@ const GAS_URL = "https://script.google.com/macros/s/AKfycbx0i4JDGNUu1YP_L4gONkJy
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const LV = [["要緊急対応","L1"],["要計画対応","L2"],["予防・維持","L3"],["安全・良好","L4"],["判定不能・アクセス不可・対象外","L5"]];
+const LV = [["要緊急対応","L1"],["要計画対応","L2"],["予防・維持","L3"],["安全・良好","L4"],["要確認・判定不能・アクセス不可・対象外","L5"]];
 const cls = l => ({"要緊急対応":"L1","要計画対応":"L2","予防・維持":"L3","安全・良好":"L4"})[l] || "L5";
 const badge = l => l ? `<span class="badge ${cls(l)}">${esc(l)}</span>` : `<span class="muted">－</span>`;
 // 診断ツール（PCの 127.0.0.1）で開いたか、ビューア（GitHub Pages 等）で開いたか
@@ -208,7 +208,16 @@ function records() {
     diagnosed: normDate(r["診断日時"]) || dateFromMemo(r["メモ"], r["受付日時"])
   }, "row"));
   list.forEach(i => { const r = byKey[i.id || "row" + i.row]; i.status = r ? r["対応状況"] : (i.status || ""); });
-  list.sort((a, b) => (b.diagnosed || "").localeCompare(a.diagnosed || ""));
+  list.sort((a, b) => (b.diagnosed || "").localeCompare(a.diagnosed || ""));   // 診断日時の新しい順（日時不明は最後）
+  // 各申込のいちばん新しい診断は、申込一覧の「判定」（対象PPシートから式で計算）を表示する
+  const latest = new Set();
+  list.forEach(i => {
+    const k = i.id || "row" + i.row;
+    if (latest.has(k)) return;
+    latest.add(k);
+    const r = byKey[k];
+    if (r && r["判定"]) i.level = r["判定"];
+  });
   return list;
 }
 
@@ -225,7 +234,7 @@ function latestRun(all) {
 
 function items() {
   const all = records();
-  let list = S.tab === "now" ? latestRun(all) : all;
+  let list = S.tab === "now" ? latestRun(all) : all;   // ビューアは S.tab = "all"（すべて）
   const p = $("period").value, now = new Date();
   if (p !== "all") list = list.filter(i => {
     if (!i.diagnosed) return false;
@@ -375,7 +384,8 @@ function report(i) {
     "要緊急対応": "サポートが終了したソフトウェアが動いています。改ざんや情報漏えいの入口になりやすいため、早急な更新（バージョンアップ）をおすすめします。",
     "要計画対応": "サポート終了が近い、またはサポート対象外・修正版より前のソフトウェアです。更新の計画を立て、早めの対応をおすすめします。",
     "予防・維持": "当面の大きな問題は見つかりませんでしたが、1〜2年以内に期限を迎える項目があります。定期的な更新で備えましょう。",
-    "安全・良好": "外部から確認できる範囲では、良好な状態が保たれています。定期的な診断の継続をおすすめします。"
+    "安全・良好": "外部から確認できる範囲では、良好な状態が保たれています。定期的な診断の継続をおすすめします。",
+    "要確認": "WordPress・PHPをお使いですが、外部からはバージョンを確認できませんでした。管理画面などでバージョンをご確認ください。確認のお手伝いもいたします。"
   }[i.level] || "外部から確認できる範囲では判定できませんでした。詳しくはご相談ください。";
   const finds = (i.memo || "").replace(/^\[[^\]]*\]\s*/, "").split("／").filter(Boolean);
   const w = window.open("", "_blank");
@@ -409,7 +419,9 @@ if (VIEWER) {
   $("setupLead").textContent = "申込一覧の Apps Script をウェブアプリとして公開したURLと、Code.gs の VIEW_TOKEN（閲覧用の合言葉）を入れてください。この端末のブラウザにだけ保存されます。";
   $("tokenLabel").textContent = "閲覧用の合言葉（VIEW_TOKEN）";
   $("setupSave").textContent = "保存して表示";
-  S.tab = "now";
+  // ビューアでは「直近の実行／過去の診断」に分けず、すべてを診断日時の新しい順に表示する
+  S.tab = "all";
+  document.querySelector(".tabs").style.display = "none";
 }
 
 $("tabNow").onclick = () => { S.tab = "now"; S.level = null; tabs(); };
