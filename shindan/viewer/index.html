@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Webサイト無料診断 ツール</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+:root{--navy:#1f3a68;--red:#c8161d;--ink:#1b1d22;--sub:#5a6070;--line:#d9dee8;--bg:#f3f5f9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 "Noto Sans JP","Yu Gothic UI","Meiryo",sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+header{background:var(--navy);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:14px 28px}
+header .t{flex:1 1 300px}
+header .t b{display:block;font-size:18px;font-weight:900}
+header .t small{font-size:12px;opacity:.85}
+#status{font-size:13px;text-align:right;opacity:.95}
+.btn{min-height:44px;border-radius:8px;padding:0 18px;font-weight:700;border:1px solid #c3cad6;background:#fff;color:var(--ink)}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.navy{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.ghost{background:transparent;border-color:rgba(255,255,255,.5);color:#fff;padding:0 12px}
+.btn[disabled]{opacity:.55;cursor:default}
+.btn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #9ec0f5;outline-offset:2px}
+#prog{height:6px;background:#dfe5ef;display:none}
+#prog i{display:block;height:100%;background:var(--red);width:0;transition:width .4s}
+.wrap{max-width:1320px;margin:0 auto;padding:20px 28px;display:flex;flex-direction:column;gap:16px}
+.banner{border-radius:10px;padding:12px 16px;font-weight:700;display:none}
+.banner.err{background:#fbe3e4;color:#8f0f14;border:1px solid #f1b9bc}
+.banner.ok{background:#e4f4ea;color:#12603a;border:1px solid #b7e0c6}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px}
+#setup{padding:20px;display:none;max-width:720px}
+#setup h2{margin:0 0 6px;font-size:18px}
+#setup p{margin:0 0 14px;color:var(--sub);font-size:13px}
+#setup label{display:block;font-weight:700;font-size:13px;margin:10px 0 4px}
+#setup input{width:100%;min-height:44px;border:1.5px solid #c3cad6;border-radius:8px;padding:0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.tabs{display:flex;gap:4px;background:#e1e6ef;border-radius:10px;padding:4px}
+.tabs button{border:0;border-radius:8px;min-height:40px;padding:0 16px;font-weight:700;background:transparent;color:var(--sub)}
+.tabs button[aria-selected=true]{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.bar label{display:flex;align-items:center;gap:8px;font-size:13px}
+.bar select,.bar input{min-height:40px;border:1px solid #c3cad6;border-radius:8px;padding:0 10px;background:#fff}
+.bar input{width:220px}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.stat{border:2px solid transparent;border-radius:10px;padding:10px 14px;text-align:left}
+.stat span{display:block;font-size:12px;font-weight:700}
+.stat b{font-size:28px;font-weight:900;line-height:1.3}
+.stat[aria-pressed=true]{border-color:var(--ink)}
+.L1{background:#c8161d;color:#fff}.L2{background:#fde7d2;color:#8a3d00}.L3{background:#fff3c4;color:#6b4f00}.L4{background:#dff3e6;color:#12603a}.L5{background:#e6e9ef;color:#3d4350}
+.main{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.list{flex:999 1 560px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#f7f8fb;text-align:left;color:var(--sub);padding:10px 12px;font-weight:700;white-space:nowrap}
+td{padding:10px 12px;border-top:1px solid #eef0f4;vertical-align:top}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:#eef2f8}
+tbody tr[aria-selected=true]{background:#e6edf8}
+.co{font-weight:700}.url{font-size:12px;color:var(--sub);word-break:break-all}
+.badge{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.muted{color:var(--sub)}
+.warn{color:#8f0f14;font-weight:700;font-size:12px}
+.empty{padding:40px 20px;text-align:center;color:var(--sub)}
+aside{flex:1 1 380px;padding:18px;display:flex;flex-direction:column;gap:12px;position:sticky;top:12px}
+aside .hd{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+aside h3{margin:0;font-size:17px;font-weight:900}
+.lbl{font-size:12px;font-weight:700;color:var(--sub)}
+.checks{list-style:none;margin:0;padding:0}
+.checks li{display:grid;grid-template-columns:90px minmax(0,1fr) 44px;gap:8px;align-items:center;border-bottom:1px solid #eef0f4;padding:7px 0}
+.checks .k{color:var(--sub);font-size:12px}
+.checks .m{font-weight:700;text-align:right;font-size:12px}
+.mNG{color:#c8161d}.m注意{color:#8a3d00}.mOK{color:#12603a}
+.memo{margin:0;background:#f7f8fb;border-radius:8px;padding:10px 12px;white-space:pre-wrap}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts .navy{flex:1}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}header,.wrap{padding-inline:14px}aside{position:static}}
+</style>
+</head>
+<body>
+<header>
+  <div class="t"><b id="appTitle">Webサイト無料診断 ツール</b><small id="conn">申込一覧（Googleスプレッドシート）と連携</small></div>
+  <div id="status" role="status" aria-live="polite"></div>
+  <button class="btn red" id="runBtn" type="button">未対応をもう一度確認</button>
+  <button class="btn ghost" id="setBtn" type="button">設定</button>
+  <button class="btn ghost" id="quitBtn" type="button">終了</button>
+</header>
+<div id="prog" aria-hidden="true"><i></i></div>
+
+<div class="wrap">
+  <div class="banner err" id="err"></div>
+  <div class="banner ok" id="okmsg"></div>
+
+  <form class="card" id="setup">
+    <h2 id="setupTitle">初回設定</h2>
+    <p id="setupLead">申込一覧のスプレッドシートにある Apps Script を「ウェブアプリ」として公開したURLと、Code.gs の ADMIN_TOKEN に入れた合言葉を入れてください。設定はこのフォルダの config.json に保存されます。</p>
+    <label for="gasUrl">ウェブアプリのURL</label>
+    <input id="gasUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+    <label for="token" id="tokenLabel">合言葉（ADMIN_TOKEN）</label>
+    <input id="token" type="password" autocomplete="off">
+    <div class="acts" style="margin-top:14px">
+      <button class="btn navy" type="submit" id="setupSave">保存して未対応を診断</button>
+      <button class="btn" type="button" id="setupClose">閉じる</button>
+    </div>
+    <div id="sc" style="margin-top:22px;border-top:1px solid var(--line);padding-top:16px">
+      <h2>デスクトップにアイコンを作る</h2>
+      <p>黒い画面を出さずに起動するショートカットを作ります。一度作れば、次からはアイコンのダブルクリックで起動できます。</p>
+      <ol style="margin:0 0 12px;padding-left:20px;line-height:1.9">
+        <li>デスクトップの何もないところを右クリック →「新規作成」→「ショートカット」</li>
+        <li>「項目の場所」に、下の文字列をそのまま貼り付けて「次へ」</li>
+        <li>名前を「Webサイト診断」にして「完了」</li>
+        <li>できたアイコンを右クリック →「プロパティ」→「アイコンの変更」→「参照」で、下のアイコンファイルを選んで「OK」</li>
+        <li>必要なら、アイコンを右クリック →「スタートにピン留めする」／「タスクバーにピン留めする」（Windows 11 は「その他のオプションを確認」の中）</li>
+      </ol>
+      <label for="scTarget">項目の場所（リンク先）</label>
+      <div style="display:flex;gap:8px"><input id="scTarget" readonly><button class="btn" style="white-space:nowrap" type="button" data-copy="scTarget">コピー</button></div>
+      <label for="scIcon">アイコンファイル</label>
+      <div style="display:flex;gap:8px"><input id="scIcon" readonly><button class="btn" style="white-space:nowrap" type="button" data-copy="scIcon">コピー</button></div>
+    </div>
+  </form>
+
+  <div class="bar">
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tabNow" aria-selected="true">今回の診断</button>
+      <button type="button" role="tab" id="tabPast" aria-selected="false">過去の診断（すべて）</button>
+    </div>
+    <div style="flex:1"></div>
+    <label>期間
+      <select id="period"><option value="all">すべて</option><option value="7">過去7日</option><option value="this">今月</option><option value="last">先月</option></select>
+    </label>
+    <label>検索 <input id="q" placeholder="会社名・URL・受付番号" type="search"></label>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="main">
+    <div class="card list">
+      <table>
+        <thead><tr><th>診断日時</th><th>会社名 / URL</th><th>判定</th><th>対応状況</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="empty" id="empty" hidden></div>
+    </div>
+    <aside class="card" id="detail"></aside>
+  </div>
+</div>
+
+
+<script>
+// ▼ ビューア（GitHub Pages）で使うとき、ウェブアプリのURLをここに入れておくと入力を省けます
+const GAS_URL = "https://script.google.com/macros/s/AKfycbx0i4JDGNUu1YP_L4gONkJyiUiAfpTPMWiCUb2WbLzaIGwfRQjf39ZEz_Ob70UxcQOt/exec";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LV = [["要緊急対応","L1"],["要計画対応","L2"],["予防・維持","L3"],["安全・良好","L4"],["判定不能・アクセス不可・対象外","L5"]];
+const cls = l => ({"要緊急対応":"L1","要計画対応":"L2","予防・維持":"L3","安全・良好":"L4"})[l] || "L5";
+const badge = l => l ? `<span class="badge ${cls(l)}">${esc(l)}</span>` : `<span class="muted">－</span>`;
+// 診断ツール（PCの 127.0.0.1）で開いたか、ビューア（GitHub Pages 等）で開いたか
+const VIEWER = !/^(127\.0\.0\.1|localhost)$/.test(location.hostname) || location.protocol === "file:";
+const S = { state:{}, runs:[], sheet:null, tab:"now", sel:null, level:null, wasRunning:false };
+const store = {
+  get(k) { try { return localStorage.getItem("jba-viewer-" + k) || ""; } catch (e) { return ""; } },
+  set(k, v) { try { localStorage.setItem("jba-viewer-" + k, v); } catch (e) {} }
+};
+
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body) });
+  return r.json();
+}
+
+// ---- 日時のそろえ方 ----
+const pad = n => String(n).padStart(2, "0");
+function normDate(v) {   // "2026/12/7 9:05" や Date 文字列を "2026/12/07 09:05" に
+  if (!v) return "";
+  const m = String(v).match(/(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/);
+  if (!m) return "";
+  return `${m[1]}/${pad(m[2])}/${pad(m[3])}` + (m[4] ? ` ${pad(m[4])}:${m[5]}` : "");
+}
+function dateFromMemo(memo, received) {   // メモ先頭の [12/7診断] から日付を復元
+  const m = String(memo || "").match(/^\[(\d{1,2})\/(\d{1,2})診断\]/);
+  if (!m) return "";
+  const r = normDate(received);
+  let y = r ? +r.slice(0, 4) : new Date().getFullYear();
+  if (r && +m[1] < +r.slice(5, 7)) y++;
+  return `${y}/${pad(m[1])}/${pad(m[2])}`;
+}
+
+// ---- 表示する診断記録をつくる（シートの診断履歴が基本、PCの記録とシートの判定で補う） ----
+function records() {
+  const rows = (S.sheet && S.sheet.rows) || [];
+  const rowKey = r => r["受付番号"] || ("row" + r.row);
+  const byKey = {}; rows.forEach(r => { byKey[rowKey(r)] = r; });
+  const list = [], seen = new Set();
+  const add = (i, src) => {
+    const d = normDate(i.diagnosed);
+    const k = (i.id || "row" + i.row) + "|" + d;
+    if (seen.has(k)) return;
+    seen.add(k);
+    list.push({ ...i, diagnosed: d, src });
+  };
+  ((S.sheet && S.sheet.history) || []).forEach(h => {
+    const r = byKey[h.id] || rows.find(x => !x["受付番号"] && x["診断URL"] === h.url);
+    add({ ...h, row: r ? r.row : "", received: r ? r["受付日時"] : "" }, "sheet");
+  });
+  S.runs.forEach(run => run.items.forEach(i => add({ ...i, run: i.run || run.id }, "local")));
+  const has = new Set(list.map(i => i.id || "row" + i.row));
+  rows.filter(r => r["判定"] && !has.has(rowKey(r))).forEach(r => add({
+    row: r.row, id: r["受付番号"], company: r["会社名"], url: r["診断URL"], level: r["判定"], memo: r["メモ"],
+    received: r["受付日時"], checks: [], sheetOnly: true,
+    diagnosed: normDate(r["診断日時"]) || dateFromMemo(r["メモ"], r["受付日時"])
+  }, "row"));
+  list.forEach(i => { const r = byKey[i.id || "row" + i.row]; i.status = r ? r["対応状況"] : (i.status || ""); });
+  list.sort((a, b) => (b.diagnosed || "").localeCompare(a.diagnosed || ""));
+  return list;
+}
+
+function latestRun(all) {
+  if (!VIEWER) {
+    const run = S.runs[0];
+    if (!run) return [];
+    return all.filter(i => i.run === run.id);
+  }
+  const top = all.find(i => i.run) || all[0];
+  if (!top) return [];
+  return top.run ? all.filter(i => i.run === top.run) : all.filter(i => i.diagnosed.slice(0, 10) === top.diagnosed.slice(0, 10));
+}
+
+function items() {
+  const all = records();
+  let list = S.tab === "now" ? latestRun(all) : all;
+  const p = $("period").value, now = new Date();
+  if (p !== "all") list = list.filter(i => {
+    if (!i.diagnosed) return false;
+    const d = new Date(i.diagnosed.slice(0, 10).replace(/\//g, "-") + "T" + (i.diagnosed.slice(11) || "00:00"));
+    if (p === "7") return now - d <= 7 * 864e5;
+    const ym = (y, m) => d.getFullYear() === y && d.getMonth() === m;
+    if (p === "this") return ym(now.getFullYear(), now.getMonth());
+    const lm = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    return ym(lm.getFullYear(), lm.getMonth());
+  });
+  const q = $("q").value.trim().toLowerCase();
+  if (q) list = list.filter(i => [i.company, i.url, i.id].join(" ").toLowerCase().includes(q));
+  return { list, all };
+}
+
+function render() {
+  const { list: base, all } = items();
+  const n = c => base.filter(i => cls(i.level) === c).length;
+  $("stats").innerHTML = LV.map(([name, c]) =>
+    `<button type="button" class="stat ${c}" data-c="${c}" aria-pressed="${S.level === c}"><span>${name}</span><b>${n(c)}</b></button>`).join("");
+  const list = S.level ? base.filter(i => cls(i.level) === S.level) : base;
+
+  $("tabNow").textContent = (VIEWER ? "直近の実行（" : "今回の診断（") + latestRun(all).length + "）";
+  $("tabPast").textContent = "過去の診断（すべて " + all.length + "）";
+
+  const key = i => (i.id || "row" + i.row) + "|" + (i.diagnosed || "");
+  if (!S.sel || !list.some(i => key(i) === S.sel)) S.sel = list[0] ? key(list[0]) : null;
+
+  $("rows").innerHTML = list.map(i => `<tr data-k="${esc(key(i))}" aria-selected="${key(i) === S.sel}" tabindex="0">
+    <td class="muted" style="white-space:nowrap">${esc(i.diagnosed ? i.diagnosed.slice(0, 4) === String(new Date().getFullYear()) ? i.diagnosed.slice(5) : i.diagnosed : "－")}</td>
+    <td><div class="co">${esc(i.company || "（会社名なし）")}</div><div class="url">${esc(i.url)}</div></td>
+    <td>${badge(i.level)}</td>
+    <td style="white-space:nowrap">${esc(i.status || "")}${i.write_error ? '<div class="warn">シート未記入</div>' : ""}${i.sheetOnly ? '<div class="muted" style="font-size:12px">シートのみ</div>' : ""}</td></tr>`).join("");
+  const empty = $("empty");
+  empty.hidden = list.length > 0;
+  empty.textContent = S.state.running ? "診断しています…" :
+    VIEWER ? (S.sheet || S.loadFailed ? "表示できる診断結果はありません" : "読み込んでいます…") :
+    S.tab === "now" ? (S.state.message || "まだ診断していません。「未対応をもう一度確認」を押すと始まります") : "該当する診断結果はありません";
+
+  const cur = list.find(i => key(i) === S.sel);
+  $("detail").style.display = cur ? "" : "none";
+  if (cur) {
+    $("detail").innerHTML = `
+      <div class="hd"><div><div class="lbl">${esc(cur.id || "行 " + cur.row)}</div><h3>${esc(cur.company || "（会社名なし）")}</h3>
+        <a href="${esc(/^https?:/i.test(cur.url) ? cur.url : "https://" + cur.url)}" target="_blank" rel="noopener" style="font-size:12px;word-break:break-all">${esc(cur.url)}</a></div>${badge(cur.level)}</div>
+      <div class="muted" style="font-size:12px">診断 ${esc(cur.diagnosed || "日時不明")}${cur.final_url && cur.final_url !== cur.url ? "　表示先 " + esc(cur.final_url) : ""}</div>
+      ${cur.checks && cur.checks.length ? `<div class="lbl">確認した項目</div><ul class="checks">${cur.checks.map(c =>
+        `<li><span class="k">${esc(c.k)}</span><span>${esc(c.v)}</span><span class="m m${esc(c.m)}">${esc(c.m)}</span></li>`).join("")}</ul>` :
+        `<div class="muted" style="font-size:12px">確認項目の記録がないため、シートの判定・メモのみ表示しています。再診断すると記録されます。</div>`}
+      <div class="lbl">メモ（シートに記入した理由）</div>
+      <p class="memo">${esc(cur.memo || "")}</p>
+      ${cur.write_error ? `<div class="banner err" style="display:block">シートへの書き込みに失敗：${esc(cur.write_error)}</div>` : ""}
+      <div class="acts">
+        <button class="btn navy" type="button" id="report" ${cur.checks && cur.checks.length ? "" : "disabled"}>診断シートを表示</button>
+        ${VIEWER ? "" : `<button class="btn" type="button" id="redo" ${S.state.running ? "disabled" : ""}>再診断</button>`}
+        <button class="btn" type="button" id="openSheet" ${S.state.sheetUrl ? "" : "disabled"}>シートを開く</button>
+      </div>`;
+    $("report").onclick = () => report(cur);
+    if (!VIEWER) $("redo").onclick = async () => { await api("/api/rediagnose", { id: cur.id, row: cur.row, url: cur.url }); S.tab = "now"; tabs(); poll(); };
+    $("openSheet").onclick = () => window.open(S.state.sheetUrl, "_blank", "noopener");
+  }
+}
+
+function renderState() {
+  const st = S.state;
+  if (VIEWER) {
+    $("status").textContent = S.loadedAt ? "読み込み " + S.loadedAt : "";
+    return;
+  }
+  $("runBtn").disabled = !!st.running || !st.configured;
+  $("prog").style.display = st.running ? "block" : "none";
+  $("prog").firstElementChild.style.width = st.total ? (100 * st.done / st.total) + "%" : "8%";
+  const last = S.runs[0];
+  $("status").textContent = st.running ? (st.total ? `診断しています… ${st.done} / ${st.total} 件` : (st.message || "準備しています…"))
+    : last ? `最終実行 ${last.started}　${last.items.length}件を診断` : "";
+  showErr(st.error);
+  $("okmsg").style.display = !st.running && !st.error && st.message ? "block" : "none";
+  $("okmsg").textContent = st.message || "";
+  if (!st.configured) showSetup(true);
+}
+
+function showErr(msg) { $("err").style.display = msg ? "block" : "none"; $("err").textContent = msg || ""; }
+
+function showSetup(on) {
+  $("setup").style.display = on ? "block" : "none";
+  if (VIEWER) { if (on) { $("gasUrl").value = $("gasUrl").value || store.get("url") || GAS_URL; } return; }
+  const sc = S.state.shortcut || {};
+  $("scTarget").value = sc.target || ""; $("scIcon").value = sc.icon || "";
+  if (on && S.state.gas_url && !$("gasUrl").value) $("gasUrl").value = S.state.gas_url;
+}
+
+async function loadHistory() { if (!VIEWER) S.runs = (await api("/api/history")).runs || []; }
+
+async function loadSheet() {
+  let js;
+  if (VIEWER) {
+    const url = store.get("url") || GAS_URL, tok = store.get("token");
+    if (!url || !tok) { showSetup(true); render(); return; }
+    try {
+      const r = await fetch(url + (url.includes("?") ? "&" : "?") + "action=list&token=" + encodeURIComponent(tok));
+      js = await r.json();
+    } catch (e) {
+      js = { ok: false, error: "読み込めませんでした。ウェブアプリのURLと公開設定（アクセスできるユーザー：全員）を確認してください" };
+    }
+    S.loadFailed = !js.ok;
+    if (!js.ok) {
+      showErr(js.error === "token" ? "合言葉が違います。「設定」から入れ直してください" : js.error);
+      if (js.error === "token") showSetup(true);
+      render(); return;
+    }
+    showErr("");
+    const d = new Date(); S.loadedAt = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  } else {
+    js = await api("/api/sheet");
+    if (!js.ok) return;
+  }
+  S.sheet = js;
+  if (js.sheetUrl) S.state.sheetUrl = js.sheetUrl;
+  renderState(); render();
+}
+
+let timer = null;
+async function poll() {
+  clearTimeout(timer);
+  try {
+    S.state = { ...S.state, ...(await api("/api/state")) };
+    if (S.state.running || S.wasRunning) await loadHistory();
+    if (S.wasRunning && !S.state.running) loadSheet();
+    S.wasRunning = S.state.running;
+    renderState(); render();
+  } catch (e) {
+    showErr(S.quit ? "ツールを終了しました。このタブは閉じてかまいません。"
+      : "ツールと接続できません。ツールが終了しています。デスクトップのアイコンから起動し直してください。");
+    if (S.quit) return;
+  }
+  timer = setTimeout(poll, S.state.running ? 1000 : 5000);
+}
+
+function tabs() {
+  $("tabNow").setAttribute("aria-selected", S.tab === "now");
+  $("tabPast").setAttribute("aria-selected", S.tab === "past");
+  render();
+}
+
+function report(i) {
+  const advice = {
+    "要緊急対応": "サポートが終了したソフトウェアが動いています。改ざんや情報漏えいの入口になりやすいため、早急な更新（バージョンアップ）をおすすめします。",
+    "要計画対応": "サポート終了が近い、またはサポート対象外・修正版より前のソフトウェアです。更新の計画を立て、早めの対応をおすすめします。",
+    "予防・維持": "当面の大きな問題は見つかりませんでしたが、1〜2年以内に期限を迎える項目があります。定期的な更新で備えましょう。",
+    "安全・良好": "外部から確認できる範囲では、良好な状態が保たれています。定期的な診断の継続をおすすめします。"
+  }[i.level] || "外部から確認できる範囲では判定できませんでした。詳しくはご相談ください。";
+  const finds = (i.memo || "").replace(/^\[[^\]]*\]\s*/, "").split("／").filter(Boolean);
+  const w = window.open("", "_blank");
+  if (!w) return alert("ポップアップがブロックされました。ブラウザの設定で許可してください。");
+  w.document.write(`<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>診断シート ${esc(i.company)}</title>
+  <style>body{font:14px/1.7 "Yu Gothic UI","Meiryo",sans-serif;color:#1b1d22;max-width:760px;margin:32px auto;padding:0 24px}
+  h1{font-size:22px;border-bottom:3px solid #1f3a68;padding-bottom:8px}table{width:100%;border-collapse:collapse;margin:8px 0 20px}
+  th,td{border:1px solid #c9d0dc;padding:8px 10px;text-align:left;vertical-align:top}th{background:#f3f5f9;width:28%}
+  .lv{display:inline-block;padding:6px 16px;border-radius:8px;font-weight:900;font-size:18px}
+  .L1{background:#c8161d;color:#fff}.L2{background:#fde7d2;color:#8a3d00}.L3{background:#fff3c4;color:#6b4f00}.L4{background:#dff3e6;color:#12603a}.L5{background:#e6e9ef;color:#3d4350}
+  footer{margin-top:28px;font-size:12px;color:#5a6070}@media print{button{display:none}}</style></head><body>
+  <button onclick="print()" style="float:right;padding:8px 16px">印刷 / PDF保存</button>
+  <h1>Webサイト 簡易セキュリティ診断シート</h1>
+  <table><tr><th>会社名</th><td>${esc(i.company)} 御中</td></tr><tr><th>対象URL</th><td>${esc(i.url)}</td></tr>
+  <tr><th>診断日</th><td>${esc((i.diagnosed || "").slice(0, 10))}</td></tr><tr><th>受付番号</th><td>${esc(i.id)}</td></tr></table>
+  <h2 style="font-size:17px">判定</h2><p><span class="lv ${cls(i.level)}">${esc(i.level)}</span></p><p>${esc(advice)}</p>
+  <h2 style="font-size:17px">確認した項目</h2><table>${(i.checks || []).map(c => `<tr><th>${esc(c.k)}</th><td>${esc(c.v)}</td><td style="width:60px">${esc(c.m)}</td></tr>`).join("")}</table>
+  <h2 style="font-size:17px">所見</h2><ul>${finds.map(f => `<li>${esc(f)}</li>`).join("")}</ul>
+  <footer>本診断は、公開されているページを外部から1回閲覧して分かる範囲の確認です。サーバー内部やログインが必要な部分は確認していません。<br>株式会社日本ビジネスアシスト　TEL 03-3299-3266</footer></body></html>`);
+  w.document.close();
+}
+
+// ---- 画面の切り替え（ビューア） ----
+if (VIEWER) {
+  document.title = "Webサイト無料診断 ビューア";
+  $("appTitle").textContent = "Webサイト無料診断 ビューア";
+  $("conn").textContent = "閲覧専用：申込一覧と診断履歴（Googleスプレッドシート）を表示";
+  $("runBtn").textContent = "最新の情報に更新";
+  $("quitBtn").remove(); $("sc").remove();
+  $("setupTitle").textContent = "ビューアの設定";
+  $("setupLead").textContent = "申込一覧の Apps Script をウェブアプリとして公開したURLと、Code.gs の VIEW_TOKEN（閲覧用の合言葉）を入れてください。この端末のブラウザにだけ保存されます。";
+  $("tokenLabel").textContent = "閲覧用の合言葉（VIEW_TOKEN）";
+  $("setupSave").textContent = "保存して表示";
+  S.tab = "now";
+}
+
+$("tabNow").onclick = () => { S.tab = "now"; S.level = null; tabs(); };
+$("tabPast").onclick = () => { S.tab = "past"; S.level = null; tabs(); };
+$("period").onchange = render;
+$("q").oninput = render;
+$("stats").onclick = e => { const b = e.target.closest(".stat"); if (!b) return; S.level = S.level === b.dataset.c ? null : b.dataset.c; render(); };
+$("rows").onclick = e => { const tr = e.target.closest("tr"); if (tr) { S.sel = tr.dataset.k; render(); } };
+$("rows").onkeydown = e => { if (e.key === "Enter") { const tr = e.target.closest("tr"); if (tr) { S.sel = tr.dataset.k; render(); } } };
+$("runBtn").onclick = async () => {
+  if (VIEWER) { $("runBtn").disabled = true; await loadSheet(); $("runBtn").disabled = false; return; }
+  await api("/api/run", {}); S.tab = "now"; tabs(); poll();
+};
+$("setBtn").onclick = () => showSetup($("setup").style.display !== "block");
+$("setupClose").onclick = () => showSetup(false);
+if (!VIEWER) $("quitBtn").onclick = async () => {
+  if (S.state.running && !confirm("診断中です。終了すると残りは次回に回ります。終了しますか？")) return;
+  S.quit = true; try { await api("/api/quit", {}); } catch (e) {}
+  clearTimeout(timer); $("runBtn").disabled = true;
+  showErr("ツールを終了しました。このタブは閉じてかまいません。");
+};
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-copy]"); if (!b) return;
+  const i = $(b.dataset.copy); i.select();
+  (navigator.clipboard ? navigator.clipboard.writeText(i.value) : Promise.reject()).catch(() => document.execCommand("copy"));
+  b.textContent = "コピーしました"; setTimeout(() => b.textContent = "コピー", 1500);
+});
+$("setup").onsubmit = async e => {
+  e.preventDefault();
+  if (VIEWER) {
+    store.set("url", $("gasUrl").value.trim()); store.set("token", $("token").value.trim());
+    showSetup(false); await loadSheet(); return;
+  }
+  await api("/api/config", { gas_url: $("gasUrl").value, token: $("token").value });
+  showSetup(false); await api("/api/run", {}); poll();
+};
+
+if (VIEWER) { render(); loadSheet(); }
+else loadHistory().then(() => { render(); poll(); loadSheet(); });
+</script>
+</body>
+</html>
